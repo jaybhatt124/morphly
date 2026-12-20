@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="morphly-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5472f" />
+      <stop offset="100%" stop-color="#2b5bd7" />
+    </linearGradient>
+  </defs>
+  <path d="M18 4h28a14 14 0 0 1 14 14v28a14 14 0 0 1-14 14H10a6 6 0 0 1-6-6V18A14 14 0 0 1 18 4z" fill="url(#morphly-grad)" />
+  <path d="M19 44V20h5.5l7.5 12.5L39.5 20H45v24h-5.2V29.5L33.4 40h-2.8l-6.4-10.5V44H19z" fill="#ffffff" />
+</svg>

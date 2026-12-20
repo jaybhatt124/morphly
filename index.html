@@ -1,0 +1,269 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morphly – Convert any file</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="claude:search" content="Morphly is a private, in-browser file converter for 350+ formats: images, video, audio, documents, spreadsheets, PDFs and more. Drop a file, preview it in each format, and save the one you want. Nothing is uploaded. You can also switch the font style of the whole page.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Instrument+Sans:wght@400..700&family=Space+Grotesk:wght@400..700&family=Fraunces:wght@400..700&family=Nunito:wght@400..800&family=JetBrains+Mono:wght@400..700&family=Caveat:wght@400..700&display=swap">
+<style>
+/* Each format is a poster: its name set to the full width, with the person's own file sitting in it. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef0f2,#15171a);--ink:light-dark(#15161a,#f1f2f4);--muted:light-dark(#5f656c,#a3a9b0);
+  --rule:light-dark(#d5d9dd,#30343a);--panel:light-dark(#fff,#212429);--soft:light-dark(#e2e5e8,#2a2e34);--bad:light-dark(#b3261e,#ff9a90);
+  --text:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--big:"Anybody","Arial Black",Impact,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #2b5bd7;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 44px;padding:0 52px 0 55px;max-width:1720px;margin:auto}
+.side{padding:26px 0 32px}
+.mark{font:900 15px/1.3 var(--big);font-stretch:140%;letter-spacing:-.01em;white-space:nowrap}
+h1{font-weight:600;font-size:43px;line-height:1.02;letter-spacing:-.045em;margin-top:27px}
+.lead{color:var(--muted);margin-top:14px;line-height:1.4}
+.pick{background:var(--ink);color:var(--bg);border:0;border-radius:9px;font-weight:600;padding:0 20px;height:48px;margin-top:23px}
+.pick:hover{background:light-dark(#33363d,#fff)}
+.or{color:var(--muted);font-size:14.5px;margin-top:11px}
+.link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit}
+.link:hover{color:var(--ink)}
+.side h2{font-size:14.5px;font-weight:600;color:var(--muted);margin:30px 0 12px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:4px 6px 4px 4px;margin:0 0 8px}
+.file:has([aria-pressed=true]):not(:only-child){border-color:var(--ink)}
+.file>button:first-child{display:grid;grid-template-columns:44px minmax(0,1fr);gap:11px;align-items:center;background:none;border:0;text-align:left;padding:6px 8px}
+.tile{width:44px;height:44px;border-radius:5px;background:var(--c);color:var(--on);display:grid;place-items:center;font:900 13px/1 var(--big);overflow:hidden}
+.file b{display:block;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{color:var(--muted);font-size:14px}
+.x{background:none;border:0;width:36px;height:36px;font-size:20px;line-height:1;color:var(--muted);border-radius:6px}
+.x:hover{background:var(--soft);color:var(--ink)}
+.batch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14.5px}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.examples button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:8px 0;min-height:38px;text-align:left;font-size:15px}
+.examples button:hover,.examples [aria-pressed=true]{font-weight:600}
+.examples i{width:11px;height:14px;border-radius:2px;background:var(--c);flex:none}
+.foot{border-top:1px solid var(--rule);margin-top:26px;padding-top:15px;font-size:14px;color:var(--muted);line-height:1.4}
+.foot b{color:var(--ink);font-weight:600}
+.foot p+p{margin-top:10px;display:flex;gap:16px}
+main{padding:26px 0 60px}
+.top{display:flex;align-items:center;gap:12px;min-height:27px;margin-bottom:16px}
+.cards{position:relative}#save-all{height:34px;margin:-4px 0}.top h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-right:auto}
+.btn{background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-weight:600;font-size:15px;height:40px;padding:0 15px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:34px 20px}
+.poster{position:relative;container-type:inline-size;aspect-ratio:254/311;border-radius:6px;background:var(--c);color:var(--on);overflow:hidden}
+.word{position:absolute;left:0;right:0;top:4.6cqw;text-align:center;font:900 calc(39.5cqw*var(--k,1))/1 var(--big);height:39.5cqw;line-height:39.5cqw;white-space:nowrap}
+.paper{position:absolute;left:13%;right:13%;top:46%;bottom:0;background:#fff;color:#15161a;border-radius:2px 2px 0 0;box-shadow:0 5px 22px #0004;overflow:hidden}
+.paper{bottom:-12cqw;transition:translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+@media(hover:hover){.poster:hover .paper{translate:0 -6cqw;box-shadow:0 10px 30px #0005}}
+.poster:has(.zoom:focus-visible) .paper{translate:0 -6cqw}
+.paper img,.paper video{display:block;width:100%}
+.paper,.full{color-scheme:light}
+.paper.pic{bottom:auto;max-height:54%;border-radius:2px;background:repeating-conic-gradient(#e9ebed 0 25%,#fff 0 50%) 0 0/12px 12px}
+.paper pre{margin:0;padding:10px 11px;font:6.6px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.paper iframe{border:0;width:560px;height:900px;transform-origin:0 0;background:#fff;pointer-events:none}
+.paper audio{width:calc(100% - 12px);margin:12px 6px}
+.say{padding:14px 13px;font-size:13px;line-height:1.35;color:#4c5157;overflow-wrap:anywhere}
+.say b{display:block;color:#15161a;font-weight:600}
+.run{height:4px;background:#e2e5e8;margin-top:10px;border-radius:2px;overflow:hidden}
+.run i{display:block;height:100%;width:calc(var(--p,.08)*100%);background:var(--c);transition:width .25s}
+.zoom{position:absolute;inset:0;width:100%;background:none;border:0;border-radius:6px}
+.zoom:focus-visible{outline-offset:-5px;outline-color:#fff}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:11px}
+.cap b{display:block;font-weight:500;line-height:1.25;text-wrap:balance}
+.cap small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.more{margin-top:46px}
+.more .top{flex-wrap:wrap}
+input[type=search],input[type=text],input[type=number],select{background:var(--panel);border:1px solid var(--rule);border-radius:8px;height:40px;padding:0 12px;max-width:100%}
+.fam{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;padding:13px 0;border-top:1px solid var(--rule)}
+.fam h3{font-size:15px;font-weight:600;padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--c);color:var(--on);border:0;border-radius:5px;font:900 14px/1 var(--big);font-stretch:90%;padding:0 10px;height:34px}
+button.chip:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.chip[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.empty{color:var(--muted);max-width:56ch;display:grid;gap:12px;justify-items:start}
+dialog{border:0;border-radius:12px;padding:0;background:var(--bg);color:var(--ink);width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0b0c0e99}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 14px 14px 24px;border-bottom:1px solid var(--rule)}
+.dh h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-right:auto;overflow-wrap:anywhere}
+.db{overflow:auto;padding:20px 24px 24px;margin:0}
+.db>p+p,.db>h3{margin-top:14px}
+.db>p{max-width:68ch}
+pre.db{font:12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.full{background:#fff;color:#15161a;border-radius:6px;overflow:auto;max-height:52vh}
+.full img,.full video{display:block;max-width:100%;margin:auto}
+.full pre{margin:0;padding:18px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.full iframe{border:0;width:100%;height:50vh;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:end;margin-top:18px}
+.opts label{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.opts label.tick{display:flex;align-items:center;height:40px}
+.notes{padding-left:18px;margin-top:16px;color:var(--muted);font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:9px;z-index:9;max-width:90vw}
+.over{position:fixed;inset:0;z-index:8;background:#e5472f;color:#fff;display:grid;place-items:center;font:900 clamp(48px,14vw,200px)/1 var(--big);pointer-events:none}
+@media(max-width:1150px){.app{padding:0 24px;gap:0 32px;grid-template-columns:minmax(0,290px) minmax(0,1fr)}h1{font-size:37px}.mark{font-size:13px}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);padding:0 18px}.side{padding-bottom:0}h1{margin-top:20px}.side h2{margin:22px 0 8px}
+  .examples{display:flex;overflow-x:auto;gap:18px;margin:0 -18px;padding:0 18px}.examples button{flex:none}.foot{margin-top:14px}
+  .app{display:flex;flex-direction:column;padding-top:22px}.side{display:contents}.pick{align-self:flex-start}.examples{margin-bottom:4px}main{order:1;padding:20px 0 24px}.foot{order:2;margin:0 0 28px}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}.cap{grid-template-columns:minmax(0,1fr)}.cap .btn{height:44px}.fam{grid-template-columns:minmax(0,1fr)}.chip{height:40px}}
+.mark{display:flex;align-items:center;gap:9px;font-size:17px}
+.logo{width:22px;height:22px;border-radius:7px 7px 7px 2px;background:linear-gradient(135deg,#e5472f,#2b5bd7);flex:none;box-shadow:0 2px 8px #2b5bd755;transition:border-radius .3s}
+.mark:hover .logo{border-radius:2px 7px 7px 7px}
+.pick{background:linear-gradient(135deg,#2b5bd7,#5a3fd1);color:#fff;box-shadow:0 4px 14px #2b5bd744;transition:transform .15s,box-shadow .15s}
+.pick:hover{background:linear-gradient(135deg,#3a69e6,#684ae0);transform:translateY(-1px);box-shadow:0 6px 18px #2b5bd755}
+.fonts{margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.fonts h2{margin:0 0 10px!important}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:0 12px;height:36px;font-size:15px;color:var(--ink);transition:border-color .15s,transform .15s}
+.fbtn:hover{border-color:var(--ink);transform:translateY(-1px)}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root[data-font] .paper pre,:root[data-font] .full pre,:root[data-font] pre.db{font-family:var(--text)}
+.gen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}
+.gen small{grid-column:1;color:var(--muted);font-size:12.5px}
+.gen output{grid-column:1;font:400 20px/1.35 system-ui,'Segoe UI Symbol','Noto Sans Symbols','Noto Sans Math',sans-serif;overflow-wrap:anywhere}
+.gen .btn{grid-column:2;grid-row:1/3}
+.gtext{width:100%;height:46px!important;font-size:18px;margin-bottom:6px}
+.genbtn{margin-top:12px;width:100%;height:40px;border-radius:8px;border:1px dashed var(--ink);background:none;font-weight:600}
+.genbtn:hover{background:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+  <header class="side">
+    <p class="mark"><span class="logo" aria-hidden="true"></span>morphly</p>
+    <h1>Change a file<br>into the format<br>you need.</h1>
+    <p class="lead">See your own file in each format first, then save the one you want.</p>
+    <button type="button" class="pick" id="choose">Choose files</button>
+    <input type="file" id="pick" multiple hidden>
+    <p class="or">Or drop them anywhere on this page. <button type="button" class="link" id="show-formats">All file types</button></p>
+    <section id="open" hidden><h2>Open now</h2><div id="files"></div><div class="batch" id="batch" hidden></div></section>
+    <h2>Try an example</h2>
+    <div class="examples" id="examples"></div>
+    <div class="foot"><div class="fonts"><h2>Font style</h2><div class="fbtns" id="fonts" role="group" aria-label="Font style"></div><button type="button" class="genbtn" id="open-gen">✨ Font generator (type text → 40 styles)</button></div><p><b>Nothing is uploaded.</b> The conversion runs in this browser, so your files stay on this device.</p>
+      <p><button type="button" class="link" id="show-about">About</button><button type="button" class="link" id="show-notices">Licences</button><button type="button" class="link" id="show-terms" style="margin-left:14px">Terms</button></p></div>
+  </header>
+  <main id="main"></main>
+</div>
+<dialog id="formats" aria-labelledby="f-h"><div class="dh"><h2 id="f-h">File types</h2><input type="search" id="q" placeholder="heic, Excel, video" aria-label="Find a file type" autocomplete="off"><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db" id="f-list"></div></dialog>
+<dialog id="about" aria-labelledby="a-h"><div class="dh"><h2 id="a-h">About Morphly</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db">
+  <p><b>Morphly</b> converts more than 350 file formats (images, video, audio, documents, spreadsheets, PDFs, archives and more) right in your browser. Pick a file, preview it in each format, and save the one you need.</p>
+  <p><b>Nothing is uploaded.</b> The converters are downloaded into this tab and run here. Morphly has no server to send your file to.</p>
+  <p><b>Some formats take two steps.</b> When no converter goes straight from one format to another, two are connected through a common format, for example HEIC to PNG to PDF.</p>
+  <p><b>A second converter steps in.</b> If the first one can't read a particular file, the page tries the next one by itself.</p>
+  <p><b>Some results arrive in a zip.</b> This page may hand over only certain file types directly. Anything else, and any result with several files, is saved inside a zip.</p>
+  <p id="credits"></p>
+  <p><b>Created by Jay Bhatt</b> · Version <code>v1.0.0</code></p>
+  <p><b>GitHub:</b> <a href="https://github.com/jaybhatt124/morphly" target="_blank" rel="noopener noreferrer">github.com/jaybhatt124/morphly</a> · <b>Contact:</b> <a href="mailto:jay.bhatt1@outlook.com">jay.bhatt1@outlook.com</a></p></div></dialog>
+<dialog id="notices" aria-labelledby="n-h"><div class="dh"><h2 id="n-h">Morphly licences and notices</h2><button type="button" class="btn" id="save-notices">Save notices</button><button type="button" class="btn" id="save-scripts">Save build scripts</button><button type="button" class="x" data-close aria-label="Close">×</button></div><p class="db" style="flex:none;max-width:none;padding-bottom:6px">Morphly is free to use and is built on open-source software. The licences and notices of every component it uses are listed below, as their authors require. Morphly’s own page code is not covered by these licences.</p><pre class="db" id="n-text" tabindex="0"></pre></dialog>
+<dialog id="terms" aria-labelledby="t-h"><div class="dh"><h2 id="t-h">Terms and conditions</h2><button type="button" class="x" id="terms-close" aria-label="Close">×</button></div><div class="db">
+  <p><b>1. Using Morphly.</b> Morphly is a free tool for converting files. By using it you agree to these terms. If you don’t agree, please don’t use it.</p>
+  <p><b>2. Your files stay with you.</b> Conversion runs inside your browser, on your device. Files are not uploaded, stored or seen by anyone else. Closing the tab clears them.</p>
+  <p><b>3. Your responsibility.</b> Only convert files you own or have the right to use. You are responsible for what you convert and how you use the results.</p>
+  <p><b>4. Results may vary.</b> Converting between formats can lose fidelity, such as fonts, layout, metadata, animation or quality. Keep your original file and check the result before you rely on it.</p>
+  <p><b>5. No warranty.</b> Morphly is provided “as is”, without promises that it is error-free, always available, or suitable for a particular purpose. To the fullest extent the law allows, its makers are not liable for any loss or damage, including lost or damaged files, that comes from using it.</p>
+  <p><b>6. Local storage.</b> Morphly remembers only your font style choice, saved in your browser. There are no accounts, no tracking and no ads.</p>
+  <p><b>7. Open-source software.</b> Morphly uses third-party open-source components. Each stays under its own licence, listed under Licences.</p>
+  <p><b>8. Changes.</b> These terms may be updated from time to time. Continuing to use Morphly means you accept the current version.</p></div></dialog>
+<script>(function(){var d=document.getElementById('terms');document.getElementById('show-terms').addEventListener('click',function(){d.showModal()});document.getElementById('terms-close').addEventListener('click',function(){d.close()});d.addEventListener('click',function(e){if(e.target===d)d.close()})})();</script>
+<dialog id="fontgen" aria-labelledby="g-h"><div class="dh"><h2 id="g-h">Font generator</h2><button type="button" class="x" id="gen-close" aria-label="Close">×</button></div><div class="db"><input type="text" id="gtext" class="gtext" value="hello" placeholder="Type anything…" aria-label="Text to restyle" autocomplete="off"><div id="glist"></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="over" id="over" hidden>drop it</div>
+<script>
+(function(){
+var F=[["Default",null],["Grotesk","'Space Grotesk','Helvetica Neue',Arial,sans-serif"],["Serif","Fraunces,Georgia,'Times New Roman',serif"],["Rounded","Nunito,'Trebuchet MS',Arial,sans-serif"],["Mono","'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace"],["Handwritten","Caveat,'Comic Sans MS',cursive"]];
+var root=document.documentElement,box=document.getElementById('fonts'),cur='Default';
+function apply(n){cur=n;var f=null;F.forEach(function(x){if(x[0]===n)f=x[1]});
+if(f){root.style.setProperty('--text',f);root.style.setProperty('--big',f);root.setAttribute('data-font',n.toLowerCase())}
+else{root.style.removeProperty('--text');root.style.removeProperty('--big');root.removeAttribute('data-font')}
+Array.prototype.forEach.call(box.children,function(b){b.setAttribute('aria-pressed',b.dataset.n===n?'true':'false')});
+try{localStorage.setItem('morphly-font',n)}catch(e){}}
+F.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='fbtn';b.dataset.n=x[0];b.textContent=x[0];
+if(x[1])b.style.fontFamily=x[1];b.addEventListener('click',function(){apply(x[0])});box.appendChild(b)});
+var s=null;try{s=localStorage.getItem('morphly-font')}catch(e){}
+apply(s||'Default');
+})();
+</script>
+<script>
+(function(){
+var cp=String.fromCodePoint,AZ='abcdefghijklmnopqrstuvwxyz';
+function ab(U,L,D,E){E=E||{};return function(t){var o='';for(var ch of t){var c=ch.codePointAt(0),r=ch;
+if(E[ch]!==undefined)r=cp(E[ch]);else if(c>=65&&c<=90)r=cp(U+c-65);else if(c>=97&&c<=122)r=cp((L===null?U:L)+c-97);else if(D&&c>=48&&c<=57)r=cp(D+c-48);
+o+=r}return o}}
+function mp(b){var B=Array.from(b);return function(t){return Array.from(t).map(function(c){var i=AZ.indexOf(c.toLowerCase());return i<0?c:B[i]}).join('')}}
+function cm(n){return function(t){return Array.from(t).map(function(c){return c===' '?c:c+cp(n)}).join('')}}
+var ud=mp('\u0250q\u0254p\u01DD\u025F\u0183\u0265\u1D09\u027E\u029El\u026Fuodb\u0279s\u0287n\u028C\u028Dx\u028Ez');
+var leet={a:'4',e:'3',i:'1',o:'0',s:'5',t:'7',l:'1',b:'8'};
+var S=[
+['Bold',ab(0x1D400,0x1D41A,0x1D7CE)],
+['Italic',ab(0x1D434,0x1D44E,0,{h:0x210E})],
+['Bold italic',ab(0x1D468,0x1D482)],
+['Script',ab(0x1D49C,0x1D4B6,0,{B:0x212C,E:0x2130,F:0x2131,H:0x210B,I:0x2110,L:0x2112,M:0x2133,R:0x211B,e:0x212F,g:0x210A,o:0x2134})],
+['Bold script',ab(0x1D4D0,0x1D4EA)],
+['Fraktur',ab(0x1D504,0x1D51E,0,{C:0x212D,H:0x210C,I:0x2111,R:0x211C,Z:0x2128})],
+['Bold fraktur',ab(0x1D56C,0x1D586)],
+['Double-struck',ab(0x1D538,0x1D552,0x1D7D8,{C:0x2102,H:0x210D,N:0x2115,P:0x2119,Q:0x211A,R:0x211D,Z:0x2124})],
+['Sans',ab(0x1D5A0,0x1D5BA,0x1D7E2)],
+['Sans bold',ab(0x1D5D4,0x1D5EE,0x1D7EC)],
+['Sans italic',ab(0x1D608,0x1D622)],
+['Sans bold italic',ab(0x1D63C,0x1D656)],
+['Monospace',ab(0x1D670,0x1D68A,0x1D7F6)],
+['Full width',ab(0xFF21,0xFF41,0xFF10,{' ':0x3000})],
+['Circled',ab(0x24B6,0x24D0,0x245F,{'0':0x24EA})],
+['Black circles',ab(0x1F150,null)],
+['Squared',ab(0x1F130,null)],
+['Black squares',ab(0x1F170,null)],
+['Parenthesized',ab(0x1F110,0x249C)],
+['Small caps',mp('\u1D00\u0299\u1D04\u1D05\u1D07\uA730\u0262\u029C\u026A\u1D0A\u1D0B\u029F\u1D0D\u0274\u1D0F\u1D18\u01EB\u0280s\u1D1B\u1D1C\u1D20\u1D21x\u028F\u1D22')],
+['Superscript',mp('\u1D43\u1D47\u1D9C\u1D48\u1D49\u1DA0\u1D4D\u02B0\u2071\u02B2\u1D4F\u02E1\u1D50\u207F\u1D52\u1D56\u146B\u02B3\u02E2\u1D57\u1D58\u1D5B\u02B7\u02E3\u02B8\u1DBB')],
+['Upside down',function(t){return Array.from(ud(t)).reverse().join('')}],
+['Mirrored order',function(t){return Array.from(t).reverse().join('')}],
+['Strikethrough',cm(0x336)],
+['Underline',cm(0x332)],
+['Double underline',cm(0x333)],
+['Overline',cm(0x305)],
+['Slashed',cm(0x338)],
+['Wavy',cm(0x330)],
+['Crossed above',cm(0x33D)],
+['Spaced out',function(t){return Array.from(t).join(' ')}],
+['Dotted',function(t){return Array.from(t).join('\u2022')}],
+['UPPERCASE',function(t){return t.toUpperCase()}],
+['lowercase',function(t){return t.toLowerCase()}],
+['Title Case',function(t){return t.toLowerCase().replace(/\b\w/g,function(m){return m.toUpperCase()})}],
+['aLtErNaTiNg',function(t){var n=0;return Array.from(t).map(function(c){if(!/[a-z]/i.test(c))return c;return n++%2?c.toUpperCase():c.toLowerCase()}).join('')}],
+['L33t',function(t){return Array.from(t).map(function(c){return leet[c.toLowerCase()]||c}).join('')}],
+['Brackets',function(t){return '\u3010'+t+'\u3011'}],
+['Corners',function(t){return '\u300E'+t+'\u300F'}],
+['Stars',function(t){return '\u2605\u5F61 '+t+' \u5F61\u2605'}],
+['Sparkle',function(t){return '\u2727\u02D6\u00B0 '+t+' \u00B0\u02D6\u2727'}],
+['Flourish',function(t){return '\uA9C1 '+t+' \uA9C2'}]
+];
+var dlg=document.getElementById('fontgen'),inp=document.getElementById('gtext'),list=document.getElementById('glist'),outs=[];
+function toast(m){var e=document.getElementById('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},1600)}
+function copy(s){function fb(){var a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied!':'Select the text and copy it')}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(function(){toast('Copied!')},fb);else fb()}
+S.forEach(function(s){var r=document.createElement('div');r.className='gen';var n=document.createElement('small');n.textContent=s[0];var o=document.createElement('output');var b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Copy';b.addEventListener('click',function(){copy(o.textContent)});r.appendChild(n);r.appendChild(o);r.appendChild(b);list.appendChild(r);outs.push([o,s[1]])});
+function render(){var t=inp.value||'hello';outs.forEach(function(x){x[0].textContent=x[1](t)})}
+inp.addEventListener('input',render);render();
+document.getElementById('open-gen').addEventListener('click',function(){dlg.showModal();inp.focus();inp.select()});
+document.getElementById('gen-close').addEventListener('click',function(){dlg.close()});
+dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+})();
+</script>
+<script>
+(function(){
+var OLD=/Universal File Converter/gi,NEW='Morphly';
+function fix(n){if(n.nodeType===3){if(OLD.test(n.nodeValue)){OLD.lastIndex=0;n.nodeValue=n.nodeValue.replace(OLD,NEW)}OLD.lastIndex=0}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){for(var c=n.firstChild;c;c=c.nextSibling)fix(c)}}
+function run(){fix(document.body);if(/universal file converter/i.test(document.title))document.title='Morphly \u2013 Convert any file'}
+run();
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target)});if(/universal file converter/i.test(document.title))run()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script type="module" src="ui.js"></script>
+</body></html>
+
+</body></html>
